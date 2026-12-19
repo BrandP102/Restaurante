@@ -426,7 +426,7 @@ function verificarHorario() {
 // =========================================================================
 // 7. GENERACIÓN DEL ENLACE DE WHATSAPP
 // =========================================================================
-function comprarPorWhatsApp() {
+async function comprarPorWhatsApp() {
     if (!estaAbierto()) {
         alert('Nuestro horario de atención es de 3:00 PM a 9:45 PM. Vuelve dentro de nuestro horario para realizar tu pedido.');
         return;
@@ -436,39 +436,74 @@ function comprarPorWhatsApp() {
         alert('Tu carrito está vacío. Agrega productos antes de comprar.');
         return;
     }
-    
-    const config = menuData.configuracion;
-    const total = calcularTotal();
-    
-    // Construir el mensaje
-    let mensaje = `¡Hola, ${config.nombre_restaurante}! \n\n`;
-    mensaje += `Quisiera realizar el siguiente pedido:\n\n`;
-    mensaje += `*RESUMEN DEL PEDIDO:*\n`;
-    
-    carrito.forEach(item => {
-        const subtotal = item.precio * item.cantidad;
-        mensaje += `• ${item.cantidad}x ${item.nombre} (${formatearPrecio(item.precio)} c/u) = ${formatearPrecio(subtotal)}\n`;
-    });
-    
-    mensaje += `¡Gracias!`;
-    
-    // Codificar y abrir WhatsApp
-    const mensajeCodificado = encodeURIComponent(mensaje);
-    const url = `https://wa.me/${config.numero_whatsapp}?text=${mensajeCodificado}`;
-    window.open(url, '_blank');
-    
-    // --- REINICIAR EL CARRITO DE INMEDIATO ---
-    carrito = [];
-    actualizarCarritoUI();
-    
-    // Cerrar panel del carrito
-    document.getElementById('panel-carrito').classList.remove('abierto');
-    document.getElementById('overlay').classList.remove('visible');
-    
-    // Notificar al cliente
-    mostrarNotificacion('✅ Pedido enviado. El carrito fue reiniciado.');
-}
 
+    // Pedir nombre de quien recoge
+    const nombreCliente = prompt('¿A nombre de quién es el pedido? (nombre de quien recoge)');
+    if (!nombreCliente || nombreCliente.trim() === '') {
+        alert('Debes ingresar el nombre de quien recoge el pedido.');
+        return;
+    }
+
+    const total = calcularTotal();
+
+    try {
+        // 1. Enviar pedido al servidor (Netlify Function)
+        const response = await fetch('/.netlify/functions/pedido', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                items: carrito.map(item => ({
+                    id: item.id,
+                    nombre: item.nombre,
+                    precio: item.precio,
+                    cantidad: item.cantidad
+                })),
+                total,
+                nombreCliente: nombreCliente.trim()
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+            alert('Error al enviar el pedido: ' + (data.error || 'Intenta de nuevo'));
+            return;
+        }
+
+        // 2. Guardar código en localStorage para seguimiento
+        localStorage.setItem('miPedidoCodigo', data.codigo);
+
+        // 3. Abrir WhatsApp como respaldo (opcional)
+        const config = menuData.configuracion;
+        let mensaje = `¡Hola, ${config.nombre_restaurante}! \n\n`;
+        mensaje += `Pedido: *${data.codigo}*\n`;
+        mensaje += `Nombre: ${nombreCliente.trim()}\n\n`;
+        mensaje += `*RESUMEN DEL PEDIDO:*\n`;
+        carrito.forEach(item => {
+            const subtotal = item.precio * item.cantidad;
+            mensaje += `• ${item.cantidad}x ${item.nombre} (${formatearPrecio(item.precio)} c/u) = ${formatearPrecio(subtotal)}\n`;
+        });
+        mensaje += `\n*TOTAL: ${formatearPrecio(total)}*`;
+
+        const mensajeCodificado = encodeURIComponent(mensaje);
+        const url = `https://wa.me/${config.numero_whatsapp}?text=${mensajeCodificado}`;
+        window.open(url, '_blank');
+
+        // 4. Reiniciar carrito (y guardarlo para que no reaparezca)
+        carrito = [];
+        guardarCarrito();
+        actualizarCarritoUI();
+
+        document.getElementById('panel-carrito').classList.remove('abierto');
+        document.getElementById('overlay').classList.remove('visible');
+
+        mostrarNotificacion(`✅ Pedido ${data.codigo} enviado. Guárdalo para recoger.`);
+
+    } catch (error) {
+        console.error('Error al enviar pedido:', error);
+        alert('No se pudo conectar con el servidor. Intenta de nuevo o pide por WhatsApp.');
+    }
+}
 // =========================================================================
 // 8. UTILIDADES
 // =========================================================================
