@@ -57,7 +57,8 @@ self.addEventListener('fetch', (event) => {
     if (event.request.url.includes('wa.me') || 
         event.request.url.includes('whatsapp') ||
         event.request.url.includes('fonts.googleapis') ||
-        event.request.url.includes('fonts.gstatic')) {
+        event.request.url.includes('fonts.gstatic') ||
+        event.request.url.includes('/.netlify/functions/')) {
         return;
     }
 
