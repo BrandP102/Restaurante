@@ -15,6 +15,46 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="./logo.webp" type="image/webp">
+    <script type="module">
+      import { handleAuthCallback, acceptInvite } from '@netlify/identity';
+        
+      const AUTH_HASH_PATTERN = /^#(invite_token|confirmation_token|recovery_token)=/;
+        
+      if (AUTH_HASH_PATTERN.test(window.location.hash)) {
+        // Ocultar la carta mientras se procesa
+        document.body.style.display = 'none';
+    
+        handleAuthCallback().then(async (result) => {
+          if (result?.type === 'invite' && result.token) {
+            // Es una invitación: pedir contraseña
+            const password = prompt('Crea tu contraseña (mínimo 6 caracteres):');
+            if (password && password.length >= 6) {
+              try {
+                const user = await acceptInvite(result.token, password);
+                alert('¡Cuenta creada! Bienvenido, ' + user.email);
+                window.location.href = '/admin.html';
+              } catch (err) {
+                alert('Error al crear cuenta: ' + err.message);
+                document.body.style.display = '';
+              }
+            } else {
+              alert('Contraseña inválida. Recarga la página e intenta de nuevo.');
+              document.body.style.display = '';
+            }
+          } else if (result) {
+            // Otro tipo de callback (confirmación, recuperación, etc.)
+            window.location.href = '/admin.html';
+          } else {
+            // No hay token válido
+            document.body.style.display = '';
+          }
+        }).catch((err) => {
+          console.error('Error en handleAuthCallback:', err);
+          alert('Error al procesar la invitación: ' + err.message);
+          document.body.style.display = '';
+        });
+      }
+    </script>
 </head>
 <body>
 
@@ -124,46 +164,7 @@
 
     <!-- INDICADOR DE HORARIO -->
     <div id="indicador-horario"></div>
-    <script type="module">
-      import { handleAuthCallback, acceptInvite } from '@netlify/identity';
-        
-      const AUTH_HASH_PATTERN = /^#(invite_token|confirmation_token|recovery_token)=/;
-        
-      if (AUTH_HASH_PATTERN.test(window.location.hash)) {
-        // Ocultar la carta mientras se procesa
-        document.body.style.display = 'none';
     
-        handleAuthCallback().then(async (result) => {
-          if (result?.type === 'invite' && result.token) {
-            // Es una invitación: pedir contraseña
-            const password = prompt('Crea tu contraseña (mínimo 6 caracteres):');
-            if (password && password.length >= 6) {
-              try {
-                const user = await acceptInvite(result.token, password);
-                alert('¡Cuenta creada! Bienvenido, ' + user.email);
-                window.location.href = '/admin.html';
-              } catch (err) {
-                alert('Error al crear cuenta: ' + err.message);
-                document.body.style.display = '';
-              }
-            } else {
-              alert('Contraseña inválida. Recarga la página e intenta de nuevo.');
-              document.body.style.display = '';
-            }
-          } else if (result) {
-            // Otro tipo de callback (confirmación, recuperación, etc.)
-            window.location.href = '/admin.html';
-          } else {
-            // No hay token válido
-            document.body.style.display = '';
-          }
-        }).catch((err) => {
-          console.error('Error en handleAuthCallback:', err);
-          alert('Error al procesar la invitación: ' + err.message);
-          document.body.style.display = '';
-        });
-      }
-    </script>
     <script src="app.js"></script>
 </body>
 </html>
