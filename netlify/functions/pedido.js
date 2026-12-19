@@ -1,47 +1,43 @@
-const { getStore } = require("@netlify/blobs");
+import { getStore } from "@netlify/blobs";
 
-exports.handler = async (event) => {
-  // Solo aceptar POST
-  if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      body: JSON.stringify({ error: "Método no permitido" })
-    };
+export default async (req, context) => {
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Método no permitido" }), {
+      status: 405,
+      headers: { "Content-Type": "application/json" }
+    });
   }
 
   try {
-    const body = JSON.parse(event.body || "{}");
+    const body = await req.json();
     const { items, total, nombreCliente } = body;
 
-    // Validaciones básicas
     if (!items || !Array.isArray(items) || items.length === 0) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ error: "El carrito está vacío" })
-      };
+      return new Response(JSON.stringify({ error: "El carrito está vacío" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+      });
     }
 
     if (!nombreCliente || nombreCliente.trim() === "") {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ error: "Falta el nombre de quien recoge" })
-      };
+      return new Response(JSON.stringify({ error: "Falta el nombre de quien recoge" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+      });
     }
 
     if (typeof total !== "number" || total <= 0) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ error: "Total inválido" })
-      };
+      return new Response(JSON.stringify({ error: "Total inválido" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+      });
     }
 
-    // Generar código único de recogida
     const ahora = new Date();
-    const fecha = ahora.toISOString().slice(0, 10).replace(/-/g, ""); // YYYYMMDD
-    const aleatorio = Math.floor(1000 + Math.random() * 9000); // 4 dígitos
+    const fecha = ahora.toISOString().slice(0, 10).replace(/-/g, "");
+    const aleatorio = Math.floor(1000 + Math.random() * 9000);
     const codigo = `PED-${fecha}-${aleatorio}`;
 
-    // Construir el pedido
     const pedido = {
       codigo,
       nombreCliente: nombreCliente.trim(),
@@ -58,26 +54,24 @@ exports.handler = async (event) => {
       horaEntregado: null
     };
 
-    // Guardar en Netlify Blobs
     const store = getStore("pedidos");
     await store.setJSON(codigo, pedido);
 
-    return {
-      statusCode: 200,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ok: true,
-        codigo,
-        estado: "pendiente",
-        mensaje: "Pedido recibido. Guarda tu código para recoger."
-      })
-    };
+    return new Response(JSON.stringify({
+      ok: true,
+      codigo,
+      estado: "pendiente",
+      mensaje: "Pedido recibido. Guarda tu código para recoger."
+    }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" }
+    });
 
   } catch (error) {
     console.error("Error en pedido.js:", error);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: "Error interno al procesar el pedido" })
-    };
+    return new Response(JSON.stringify({ error: "Error interno al procesar el pedido" }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" }
+    });
   }
 };
