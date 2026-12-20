@@ -192,7 +192,6 @@
         async function init() {
             const user = await getUser();
             if (!user) {
-                // No hay sesión, mostrar formulario de login simple
                 mostrarLogin();
                 return;
             }
@@ -257,160 +256,6 @@
             }
         }
 
-        // ... el resto de funciones (renderizarPedidos, cambiarEstado, escapar, formatearPrecio, formatearHora) se mantienen igual ...
-        // Solo cambia cambiarEstado: ya no necesita obtenerToken(), el fetch va sin header Authorization
-
-        async function cambiarEstado(codigo, nuevoEstado, btn) {
-            if (!confirm(`¿Cambiar estado del pedido ${codigo} a "${nuevoEstado}"?`)) return;
-            if (btn) { btn.disabled = true; btn.textContent = "..."; }
-                
-            try {
-                const response = await fetch("/.netlify/functions/admin-actualizar", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ codigo, nuevoEstado })
-                });
-            
-                if (!response.ok) {
-                    const err = await response.json().catch(() => ({}));
-                    throw new Error(err.error || `Error ${response.status}`);
-                }
-            
-                const data = await response.json();
-                const pedidoActualizado = data.pedido;
-            
-                // Actualizar la fila en el DOM sin recargar toda la tabla
-                actualizarFilaPedido(pedidoActualizado);
-            
-                // También actualizar las estadísticas
-                actualizarStats();
-            
-            } catch (err) {
-                console.error("Error cambiando estado:", err);
-                alert("Error: " + err.message);
-                if (btn) { btn.disabled = false; btn.textContent = "Reintentar"; }
-            }
-        }
-        
-        function actualizarFilaPedido(pedido) {
-            const fila = document.querySelector(`tr[data-codigo="${pedido.codigo}"]`);
-            if (!fila) return;
-                
-            const estadoClass = "estado-" + pedido.estado.replace(/ /g, "-");
-            const celdas = fila.querySelectorAll("td");
-                
-            celdas[5].textContent = pedido.horaListo ? formatearHora(pedido.horaListo) : "—";
-            celdas[6].textContent = pedido.horaEntregado ? formatearHora(pedido.horaEntregado) : "—";
-            celdas[7].innerHTML = `<span class="estado ${estadoClass}">${pedido.estado}</span>`;
-            celdas[8].innerHTML = `
-                <div class="acciones">
-                    ${pedido.estado === "pendiente" ? `<button class="btn-accion btn-preparar" onclick="cambiarEstado('${pedido.codigo}', 'en preparación', this)">Preparar</button>` : ""}
-                    ${pedido.estado === "en preparación" ? `<button class="btn-accion btn-listo" onclick="cambiarEstado('${pedido.codigo}', 'listo', this)">Listo</button>` : ""}
-                    ${pedido.estado === "listo" ? `<button class="btn-accion btn-entregado" onclick="cambiarEstado('${pedido.codigo}', 'entregado', this)">Entregar</button>` : ""}
-                    ${(pedido.estado === "pendiente" || pedido.estado === "en preparación") ? `<button class="btn-accion btn-cancelar" onclick="cambiarEstado('${pedido.codigo}', 'cancelado', this)">Cancelar</button>` : ""}
-                </div>
-            `;
-        }
-        
-        function actualizarStats() {
-            const filas = document.querySelectorAll("tr[data-codigo]");
-            let pendientes = 0, preparacion = 0, listos = 0, entregadosHoy = 0;
-            const hoy = new Date().toISOString().slice(0, 10);
-        
-            filas.forEach(fila => {
-                const estado = fila.querySelector(".estado").textContent;
-                if (estado === "pendiente") pendientes++;
-                else if (estado === "en preparación") preparacion++;
-                else if (estado === "listo") listos++;
-                else if (estado === "entregado") {
-                    const horaEntregado = fila.querySelectorAll("td")[6].textContent;
-                    if (horaEntregado !== "—") entregadosHoy++;
-                }
-            });
-        
-            document.getElementById("stat-pendientes").textContent = pendientes;
-            document.getElementById("stat-preparacion").textContent = preparacion;
-            document.getElementById("stat-listos").textContent = listos;
-            document.getElementById("stat-entregados").textContent = entregadosHoy;
-        }
-
-        window.cambiarEstado = cambiarEstado;
-        init();
-    </script>
-    <script>
-        window.netlifyIdentity.init();
-
-        let usuarioActual = null;
-
-        window.netlifyIdentity.on("init", (user) => {
-            if (!user) {
-                // No redirigir, mostrar el modal de login de Identity
-                window.netlifyIdentity.open("login");
-                return;
-            }
-            usuarioActual = user;
-            document.getElementById("user-email").textContent = user.email;
-            cargarPedidos();
-        });
-
-        window.netlifyIdentity.on("login", (user) => {
-            usuarioActual = user;
-            document.getElementById("user-email").textContent = user.email;
-            cargarPedidos();
-        });
-
-        window.netlifyIdentity.on("logout", () => {
-            window.location.href = "/";
-        });
-
-        document.getElementById("logout-btn").addEventListener("click", () => {
-            window.netlifyIdentity.logout();
-        });
-
-        async function obtenerToken() {
-            const user = window.netlifyIdentity.currentUser();
-            if (!user) return null;
-            const token = await user.jwt();
-            return token;
-        }
-
-        async function cargarPedidos() {
-            const loading = document.getElementById("loading");
-            const content = document.getElementById("tabla-content");
-            const errorMsg = document.getElementById("error-msg");
-
-            errorMsg.style.display = "none";
-            loading.style.display = "block";
-            content.style.display = "none";
-
-            try {
-                const token = await obtenerToken();
-                if (!token) {
-                    errorMsg.textContent = "No se pudo obtener el token de sesión.";
-                    errorMsg.style.display = "block";
-                    loading.style.display = "none";
-                    return;
-                }
-
-                const response = await fetch("/.netlify/functions/admin-pedidos", {
-                    headers: { "Authorization": "Bearer " + token }
-                });
-
-                if (!response.ok) {
-                    const err = await response.json().catch(() => ({}));
-                    throw new Error(err.error || "Error al cargar pedidos");
-                }
-
-                const data = await response.json();
-                renderizarPedidos(data.pedidos || []);
-            } catch (err) {
-                console.error("Error cargando pedidos:", err);
-                errorMsg.textContent = "Error al cargar pedidos: " + err.message;
-                errorMsg.style.display = "block";
-                loading.style.display = "none";
-            }
-        }
-
         function renderizarPedidos(pedidos) {
             const loading = document.getElementById("loading");
             const content = document.getElementById("tabla-content");
@@ -420,7 +265,6 @@
             content.style.display = "block";
             stats.style.display = "grid";
 
-            // Estadísticas
             const hoy = new Date().toISOString().slice(0, 10);
             document.getElementById("stat-pendientes").textContent =
                 pedidos.filter(p => p.estado === "pendiente").length;
@@ -487,30 +331,73 @@
             content.innerHTML = html;
         }
 
-        async function cambiarEstado(codigo, nuevoEstado) {
+        async function cambiarEstado(codigo, nuevoEstado, btn) {
             if (!confirm(`¿Cambiar estado del pedido ${codigo} a "${nuevoEstado}"?`)) return;
+            if (btn) { btn.disabled = true; btn.textContent = "..."; }
 
             try {
-                const token = await obtenerToken();
                 const response = await fetch("/.netlify/functions/admin-actualizar", {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": "Bearer " + token
-                    },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ codigo, nuevoEstado })
                 });
 
                 if (!response.ok) {
                     const err = await response.json().catch(() => ({}));
-                    throw new Error(err.error || "Error al actualizar");
+                    throw new Error(err.error || `Error ${response.status}`);
                 }
 
-                // Recargar pedidos
-                cargarPedidos();
+                const data = await response.json();
+                actualizarFilaPedido(data.pedido);
+                actualizarStats();
+
             } catch (err) {
+                console.error("Error cambiando estado:", err);
                 alert("Error: " + err.message);
+                if (btn) { btn.disabled = false; btn.textContent = "Reintentar"; }
             }
+        }
+
+        function actualizarFilaPedido(pedido) {
+            const fila = document.querySelector(`tr[data-codigo="${pedido.codigo}"]`);
+            if (!fila) return;
+
+            const estadoClass = "estado-" + pedido.estado.replace(/ /g, "-");
+            const celdas = fila.querySelectorAll("td");
+
+            celdas[5].textContent = pedido.horaListo ? formatearHora(pedido.horaListo) : "—";
+            celdas[6].textContent = pedido.horaEntregado ? formatearHora(pedido.horaEntregado) : "—";
+            celdas[7].innerHTML = `<span class="estado ${estadoClass}">${pedido.estado}</span>`;
+            celdas[8].innerHTML = `
+                <div class="acciones">
+                    ${pedido.estado === "pendiente" ? `<button class="btn-accion btn-preparar" onclick="cambiarEstado('${pedido.codigo}', 'en preparación', this)">Preparar</button>` : ""}
+                    ${pedido.estado === "en preparación" ? `<button class="btn-accion btn-listo" onclick="cambiarEstado('${pedido.codigo}', 'listo', this)">Listo</button>` : ""}
+                    ${pedido.estado === "listo" ? `<button class="btn-accion btn-entregado" onclick="cambiarEstado('${pedido.codigo}', 'entregado', this)">Entregar</button>` : ""}
+                    ${(pedido.estado === "pendiente" || pedido.estado === "en preparación") ? `<button class="btn-accion btn-cancelar" onclick="cambiarEstado('${pedido.codigo}', 'cancelado', this)">Cancelar</button>` : ""}
+                </div>
+            `;
+        }
+
+        function actualizarStats() {
+            const filas = document.querySelectorAll("tr[data-codigo]");
+            let pendientes = 0, preparacion = 0, listos = 0, entregadosHoy = 0;
+            const hoy = new Date().toISOString().slice(0, 10);
+
+            filas.forEach(fila => {
+                const estado = fila.querySelector(".estado").textContent;
+                if (estado === "pendiente") pendientes++;
+                else if (estado === "en preparación") preparacion++;
+                else if (estado === "listo") listos++;
+                else if (estado === "entregado") {
+                    const horaEntregado = fila.querySelectorAll("td")[6].textContent;
+                    if (horaEntregado !== "—") entregadosHoy++;
+                }
+            });
+
+            document.getElementById("stat-pendientes").textContent = pendientes;
+            document.getElementById("stat-preparacion").textContent = preparacion;
+            document.getElementById("stat-listos").textContent = listos;
+            document.getElementById("stat-entregados").textContent = entregadosHoy;
         }
 
         function escapar(str) {
@@ -529,8 +416,8 @@
             return d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
         }
 
-        // Exponer cambiarEstado al scope global para los onclick inline
         window.cambiarEstado = cambiarEstado;
+        init();
     </script>
 </body>
 </html>
