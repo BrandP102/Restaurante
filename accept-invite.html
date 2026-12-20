@@ -4,54 +4,276 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aceptar Invitación - Llanera y Parrilla</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0d0d0d;
+            color: #f0f0f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Fondo de llamas (mismo estilo que la carta) */
+        .llama {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .llama-1 { width: 400px; height: 400px; background: #d4a373; top: -100px; left: -100px; animation: flotar 8s ease-in-out infinite; }
+        .llama-2 { width: 300px; height: 300px; background: #8b0000; bottom: -80px; right: -80px; animation: flotar 10s ease-in-out infinite reverse; }
+        .llama-3 { width: 250px; height: 250px; background: #ff6b00; top: 50%; right: 10%; animation: flotar 12s ease-in-out infinite; }
+        .llama-4 { width: 200px; height: 200px; background: #d4a373; bottom: 20%; left: 15%; animation: flotar 9s ease-in-out infinite reverse; }
+
+        @keyframes flotar {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        .card {
+            background: rgba(30, 30, 30, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 44px 40px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(212, 163, 115, 0.15);
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .logo img { max-width: 110px; height: auto; border-radius: 12px; }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 8px;
+            color: #d4a373;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 32px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="password"] {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(13, 13, 13, 0.8);
+            border: 1px solid #3a3a3a;
+            border-radius: 12px;
+            color: #f0f0f0;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #d4a373;
+            box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.15);
+        }
+        input[type="password"]::placeholder { color: #555; }
+
+        .hint { font-size: 0.75rem; color: #666; margin-top: 6px; }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #d4a373 0%, #e0b88a 100%);
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 6px 20px rgba(212, 163, 115, 0.35);
+        }
+        button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(212, 163, 115, 0.5); }
+        button:active:not(:disabled) { transform: scale(0.98); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .message.error {
+            display: block;
+            background: rgba(244, 67, 54, 0.15);
+            border: 1px solid rgba(244, 67, 54, 0.4);
+            color: #ff8a80;
+        }
+
+        .loading { text-align: center; padding: 30px 0; color: #888; }
+        .spinner {
+            display: inline-block;
+            width: 34px; height: 34px;
+            border: 3px solid #3a3a3a;
+            border-top-color: #d4a373;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 14px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hidden { display: none; }
+
+        .success-icon { font-size: 3rem; text-align: center; margin-bottom: 16px; }
+    </style>
 </head>
 <body>
-    <div id="app">Procesando invitación...</div>
+    <div class="llama llama-1"></div>
+    <div class="llama llama-2"></div>
+    <div class="llama llama-3"></div>
+    <div class="llama llama-4"></div>
+
+    <div class="card" id="card">
+        <div class="logo">
+            <img src="./logo.webp" alt="Llanera y Parrilla">
+        </div>
+        <h1>Crear tu cuenta</h1>
+        <p class="subtitle">Panel de administración · Llanera y Parrilla</p>
+
+        <div id="loading-screen" class="loading">
+            <div class="spinner"></div>
+            <p>Procesando invitación...</p>
+        </div>
+
+        <div id="error-message" class="message error"></div>
+
+        <form id="password-form" class="hidden">
+            <div class="form-group">
+                <label for="password">Crea tu contraseña</label>
+                <input type="password" id="password" placeholder="Mínimo 6 caracteres" minlength="6" required autocomplete="new-password">
+                <p class="hint">Usa al menos 6 caracteres. La necesitarás para iniciar sesión.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="password-confirm">Confirma tu contraseña</label>
+                <input type="password" id="password-confirm" placeholder="Repite la contraseña" minlength="6" required autocomplete="new-password">
+            </div>
+
+            <div id="form-error" class="message error"></div>
+
+            <button type="submit" id="submit-btn">Crear cuenta y acceder</button>
+        </form>
+
+        <div id="success-screen" class="hidden" style="text-align: center;">
+            <div class="success-icon">✅</div>
+            <h2 style="color: #d4a373; margin-bottom: 8px;">¡Cuenta creada!</h2>
+            <p style="color: #888; font-size: 0.9rem;">Redirigiendo al panel de administración...</p>
+        </div>
+    </div>
 
     <script type="module">
         import { handleAuthCallback, acceptInvite } from 'https://esm.sh/@netlify/identity';
 
-        const app = document.getElementById('app');
+        const loadingScreen = document.getElementById('loading-screen');
+        const errorMessage = document.getElementById('error-message');
+        const passwordForm = document.getElementById('password-form');
+        const successScreen = document.getElementById('success-screen');
+        const formError = document.getElementById('form-error');
+        const submitBtn = document.getElementById('submit-btn');
+        const passwordInput = document.getElementById('password');
+        const passwordConfirmInput = document.getElementById('password-confirm');
+
+        let inviteToken = null;
 
         async function init() {
             try {
                 const result = await handleAuthCallback();
 
                 if (result?.type === 'invite' && result.token) {
-                    app.innerHTML = `
-                        <h1>Crea tu contraseña</h1>
-                        <input type="password" id="password" placeholder="Mínimo 6 caracteres" minlength="6">
-                        <button id="submit">Crear cuenta</button>
-                        <p id="error" style="color:red"></p>
-                    `;
-
-                    document.getElementById('submit').addEventListener('click', async () => {
-                        const password = document.getElementById('password').value;
-                        const errorEl = document.getElementById('error');
-
-                        if (password.length < 6) {
-                            errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres.';
-                            return;
-                        }
-
-                        try {
-                            const user = await acceptInvite(result.token, password);
-                            app.innerHTML = `<h1>¡Cuenta creada!</h1><p>Bienvenido, ${user.email}</p><p>Redirigiendo...</p>`;
-                            setTimeout(() => window.location.href = '/admin.html', 1500);
-                        } catch (err) {
-                            errorEl.textContent = 'Error: ' + err.message;
-                        }
-                    });
+                    inviteToken = result.token;
+                    loadingScreen.classList.add('hidden');
+                    passwordForm.classList.remove('hidden');
+                    passwordInput.focus();
                 } else if (result) {
                     window.location.href = '/admin.html';
                 } else {
-                    app.innerHTML = '<p>No se encontró token de invitación válido.</p>';
+                    loadingScreen.classList.add('hidden');
+                    errorMessage.textContent = 'No se encontró un token de invitación válido. Solicita una nueva invitación.';
                 }
             } catch (err) {
                 console.error('Error:', err);
-                app.innerHTML = `<p>Error al procesar invitación: ${err.message}</p>`;
+                loadingScreen.classList.add('hidden');
+                errorMessage.textContent = 'Error al procesar la invitación: ' + (err.message || 'Intenta de nuevo');
             }
         }
+
+        passwordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            formError.style.display = 'none';
+
+            const password = passwordInput.value;
+            const passwordConfirm = passwordConfirmInput.value;
+
+            if (password.length < 6) {
+                formError.textContent = 'La contraseña debe tener al menos 6 caracteres.';
+                formError.style.display = 'block';
+                return;
+            }
+            if (password !== passwordConfirm) {
+                formError.textContent = 'Las contraseñas no coinciden.';
+                formError.style.display = 'block';
+                return;
+            }
+            if (!inviteToken) {
+                formError.textContent = 'Token de invitación perdido. Recarga la página.';
+                formError.style.display = 'block';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creando cuenta...';
+
+            try {
+                const user = await acceptInvite(inviteToken, password);
+                console.log('Cuenta creada:', user.email);
+                passwordForm.classList.add('hidden');
+                successScreen.classList.remove('hidden');
+                setTimeout(() => window.location.href = '/admin.html', 1500);
+            } catch (err) {
+                console.error('Error al aceptar invitación:', err);
+                formError.textContent = err.message || 'Error al crear la cuenta. Intenta de nuevo.';
+                formError.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Crear cuenta y acceder';
+            }
+        });
 
         init();
     </script>

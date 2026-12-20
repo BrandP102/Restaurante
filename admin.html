@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Llanera y Parrilla</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0d0d0d;
+            color: #f0f0f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(30, 30, 30, 0.85);
+            border-radius: 20px;
+            padding: 44px 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(212, 163, 115, 0.15);
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: #d4a373;
+            margin-bottom: 8px;
+        }
+        p { color: #888; font-size: 0.9rem; margin-bottom: 24px; }
+        .email { color: #d4a373; font-weight: 600; }
+        button {
+            padding: 12px 24px;
+            background: #d4a373;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Panel de Administración</h1>
+        <p>Bienvenido, <span class="email" id="user-email">...</span></p>
+        <p>Aquí irá la tabla de pedidos en el siguiente módulo.</p>
+        <button id="logout-btn">Cerrar sesión</button>
+    </div>
+
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+    <script>
+        window.netlifyIdentity.init();
+
+        window.netlifyIdentity.on("init", (user) => {
+            if (!user) {
+                window.location.href = "/";
+            } else {
+                document.getElementById("user-email").textContent = user.email;
+            }
+        });
+
+        window.netlifyIdentity.on("login", (user) => {
+            document.getElementById("user-email").textContent = user.email;
+        });
+
+        window.netlifyIdentity.on("logout", () => {
+            window.location.href = "/";
+        });
+
+        document.getElementById("logout-btn").addEventListener("click", () => {
+            window.netlifyIdentity.logout();
+        });
+    </script>
+</body>
+</html>
