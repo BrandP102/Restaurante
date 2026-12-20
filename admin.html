@@ -186,9 +186,9 @@
 
     <script type="module">
         import { getUser, login, logout } from 'https://esm.sh/@netlify/identity';
-        
+
         let usuarioActual = null;
-        
+
         async function init() {
             const user = await getUser();
             if (!user) {
@@ -200,7 +200,7 @@
             document.getElementById("user-email").textContent = user.email;
             cargarPedidos();
         }
-    
+
         function mostrarLogin() {
             document.getElementById("tabla-container").innerHTML = `
                 <div style="text-align:center; padding:40px;">
@@ -225,12 +225,12 @@
                 }
             });
         }
-    
+
         document.getElementById("logout-btn").addEventListener("click", async () => {
             await logout();
             window.location.reload();
         });
-    
+
         async function cargarPedidos() {
             const loading = document.getElementById("loading");
             const content = document.getElementById("tabla-content");
@@ -238,7 +238,7 @@
             if (errorMsg) errorMsg.style.display = "none";
             if (loading) loading.style.display = "block";
             if (content) content.style.display = "none";
-        
+
             try {
                 const response = await fetch("/.netlify/functions/admin-pedidos");
                 if (!response.ok) {
@@ -256,28 +256,43 @@
                 if (loading) loading.style.display = "none";
             }
         }
-    
+
         // ... el resto de funciones (renderizarPedidos, cambiarEstado, escapar, formatearPrecio, formatearHora) se mantienen igual ...
         // Solo cambia cambiarEstado: ya no necesita obtenerToken(), el fetch va sin header Authorization
-    
-        async function cambiarEstado(codigo, nuevoEstado) {
+
+        async function cambiarEstado(codigo, nuevoEstado, btn) {
             if (!confirm(`¿Cambiar estado del pedido ${codigo} a "${nuevoEstado}"?`)) return;
+
+            // Deshabilitar el botón para evitar doble clic
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "...";
+            }
+        
             try {
                 const response = await fetch("/.netlify/functions/admin-actualizar", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ codigo, nuevoEstado })
                 });
+            
                 if (!response.ok) {
                     const err = await response.json().catch(() => ({}));
-                    throw new Error(err.error || "Error al actualizar");
+                    throw new Error(err.error || `Error ${response.status}`);
                 }
-                cargarPedidos();
+            
+                // Esperar a que la recarga termine antes de rehabilitar
+                await cargarPedidos();
             } catch (err) {
+                console.error("Error cambiando estado:", err);
                 alert("Error: " + err.message);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = "Reintentar";
+                }
             }
         }
-    
+
         window.cambiarEstado = cambiarEstado;
         init();
     </script>
@@ -417,10 +432,10 @@
                         <td><span class="estado ${estadoClass}">${p.estado}</span></td>
                         <td>
                             <div class="acciones">
-                                ${p.estado === "pendiente" ? `<button class="btn-accion btn-preparar" onclick="cambiarEstado('${p.codigo}', 'en preparación')">Preparar</button>` : ""}
-                                ${p.estado === "en preparación" ? `<button class="btn-accion btn-listo" onclick="cambiarEstado('${p.codigo}', 'listo')">Listo</button>` : ""}
-                                ${p.estado === "listo" ? `<button class="btn-accion btn-entregado" onclick="cambiarEstado('${p.codigo}', 'entregado')">Entregar</button>` : ""}
-                                ${(p.estado === "pendiente" || p.estado === "en preparación") ? `<button class="btn-accion btn-cancelar" onclick="cambiarEstado('${p.codigo}', 'cancelado')">Cancelar</button>` : ""}
+                                ${p.estado === "pendiente" ? `<button class="btn-accion btn-preparar" onclick="cambiarEstado('${p.codigo}', 'en preparación', this)">Preparar</button>` : ""}
+                                ${p.estado === "en preparación" ? `<button class="btn-accion btn-listo" onclick="cambiarEstado('${p.codigo}', 'listo', this)">Listo</button>` : ""}
+                                ${p.estado === "listo" ? `<button class="btn-accion btn-entregado" onclick="cambiarEstado('${p.codigo}', 'entregado', this)">Entregar</button>` : ""}
+                                ${(p.estado === "pendiente" || p.estado === "en preparación") ? `<button class="btn-accion btn-cancelar" onclick="cambiarEstado('${p.codigo}', 'cancelado', this)">Cancelar</button>` : ""}
                             </div>
                         </td>
                     </tr>
