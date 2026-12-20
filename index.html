@@ -164,6 +164,15 @@
 
     <!-- INDICADOR DE HORARIO -->
     <div id="indicador-horario"></div>
+
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+    <script>
+        // Inicializar el widget de Identity.
+        // El widget procesa automáticamente los tokens de invitación,
+        // confirmación y recuperación de contraseña que lleguen en la URL.
+        window.netlifyIdentity.init();
+    </script>
+
     
     <script src="app.js"></script>
 </body>
