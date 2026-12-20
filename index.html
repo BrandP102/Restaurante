@@ -127,21 +127,6 @@
     <div id="indicador-horario"></div>
 
     <!-- NETLIFY IDENTITY WIDGET (CDN) -->
-    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
-    <script>
-      window.netlifyIdentity.init();
-
-      // Cuando el usuario inicia sesión (incluida la aceptación de invitación), redirigir al panel de administración
-      window.netlifyIdentity.on("login", (user) => {
-        console.log("Usuario logueado:", user.email);
-        window.location.href = "/admin.html";
-      });
-
-      // Si el widget no se abre automáticamente, forzar la apertura cuando haya invite_token en la URL
-      if (window.location.hash.includes("invite_token=")) {
-        window.netlifyIdentity.open("signup");
-      }
-    </script>
 
     <script>
       if (window.location.hash.includes("invite_token=")) {
