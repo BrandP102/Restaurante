@@ -15,6 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="./logo.webp" type="image/webp">
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 </head>
 <body>
 
@@ -128,10 +129,18 @@
     <!-- NETLIFY IDENTITY WIDGET (CDN) -->
     <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
     <script>
-        // Inicializar el widget de Identity.
-        // El widget procesa automáticamente los tokens de invitación,
-        // confirmación y recuperación de contraseña que lleguen en la URL.
-        window.netlifyIdentity.init();
+      window.netlifyIdentity.init();
+
+      // Cuando el usuario inicia sesión (incluida la aceptación de invitación), redirigir al panel de administración
+      window.netlifyIdentity.on("login", (user) => {
+        console.log("Usuario logueado:", user.email);
+        window.location.href = "/admin.html";
+      });
+
+      // Si el widget no se abre automáticamente, forzar la apertura cuando haya invite_token en la URL
+      if (window.location.hash.includes("invite_token=")) {
+        window.netlifyIdentity.open("signup");
+      }
     </script>
 
     <script src="app.js"></script>
