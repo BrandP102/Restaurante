@@ -262,13 +262,8 @@
 
         async function cambiarEstado(codigo, nuevoEstado, btn) {
             if (!confirm(`¿Cambiar estado del pedido ${codigo} a "${nuevoEstado}"?`)) return;
-
-            // Deshabilitar el botón para evitar doble clic
-            if (btn) {
-                btn.disabled = true;
-                btn.textContent = "...";
-            }
-        
+            if (btn) { btn.disabled = true; btn.textContent = "..."; }
+                
             try {
                 const response = await fetch("/.netlify/functions/admin-actualizar", {
                     method: "POST",
@@ -281,16 +276,63 @@
                     throw new Error(err.error || `Error ${response.status}`);
                 }
             
-                // Esperar a que la recarga termine antes de rehabilitar
-                await cargarPedidos();
+                const data = await response.json();
+                const pedidoActualizado = data.pedido;
+            
+                // Actualizar la fila en el DOM sin recargar toda la tabla
+                actualizarFilaPedido(pedidoActualizado);
+            
+                // También actualizar las estadísticas
+                actualizarStats();
+            
             } catch (err) {
                 console.error("Error cambiando estado:", err);
                 alert("Error: " + err.message);
-                if (btn) {
-                    btn.disabled = false;
-                    btn.textContent = "Reintentar";
-                }
+                if (btn) { btn.disabled = false; btn.textContent = "Reintentar"; }
             }
+        }
+        
+        function actualizarFilaPedido(pedido) {
+            const fila = document.querySelector(`tr[data-codigo="${pedido.codigo}"]`);
+            if (!fila) return;
+        
+            const estadoClass = "estado-" + pedido.estado.replace(/ /g, "-");
+            const celdas = fila.querySelectorAll("td");
+        
+            // Columna 5: Listo, Columna 6: Entregado, Columna 7: Estado, Columna 8: Acciones
+            celdas[5].textContent = pedido.horaListo ? formatearHora(pedido.horaListo) : "—";
+            celdas[6].textContent = pedido.horaEntregado ? formatearHora(pedido.horaEntregado) : "—";
+            celdas[7].innerHTML = `<span class="estado ${estadoClass}">${pedido.estado}</span>`;
+            celdas[8].innerHTML = `
+                <div class="acciones">
+                    ${pedido.estado === "pendiente" ? `<button class="btn-accion btn-preparar" onclick="cambiarEstado('${pedido.codigo}', 'en preparación', this)">Preparar</button>` : ""}
+                    ${pedido.estado === "en preparación" ? `<button class="btn-accion btn-listo" onclick="cambiarEstado('${pedido.codigo}', 'listo', this)">Listo</button>` : ""}
+                    ${pedido.estado === "listo" ? `<button class="btn-accion btn-entregado" onclick="cambiarEstado('${pedido.codigo}', 'entregado', this)">Entregar</button>` : ""}
+                    ${(pedido.estado === "pendiente" || pedido.estado === "en preparación") ? `<button class="btn-accion btn-cancelar" onclick="cambiarEstado('${pedido.codigo}', 'cancelado', this)">Cancelar</button>` : ""}
+                </div>
+            `;
+        }
+        
+        function actualizarStats() {
+            const filas = document.querySelectorAll("tr[data-codigo]");
+            let pendientes = 0, preparacion = 0, listos = 0, entregadosHoy = 0;
+            const hoy = new Date().toISOString().slice(0, 10);
+        
+            filas.forEach(fila => {
+                const estado = fila.querySelector(".estado").textContent;
+                if (estado === "pendiente") pendientes++;
+                else if (estado === "en preparación") preparacion++;
+                else if (estado === "listo") listos++;
+                else if (estado === "entregado") {
+                    const horaEntregado = fila.querySelectorAll("td")[6].textContent;
+                    if (horaEntregado !== "—") entregadosHoy++;
+                }
+            });
+        
+            document.getElementById("stat-pendientes").textContent = pendientes;
+            document.getElementById("stat-preparacion").textContent = preparacion;
+            document.getElementById("stat-listos").textContent = listos;
+            document.getElementById("stat-entregados").textContent = entregadosHoy;
         }
 
         window.cambiarEstado = cambiarEstado;
