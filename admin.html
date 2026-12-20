@@ -12,62 +12,198 @@
             background: #0d0d0d;
             color: #f0f0f0;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             padding: 20px;
         }
-        .card {
-            background: rgba(30, 30, 30, 0.85);
-            border-radius: 20px;
-            padding: 44px 40px;
-            max-width: 500px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7);
-            border: 1px solid rgba(212, 163, 115, 0.15);
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
         }
         h1 {
             font-family: 'Playfair Display', serif;
             color: #d4a373;
-            margin-bottom: 8px;
+            font-size: 1.6rem;
         }
-        p { color: #888; font-size: 0.9rem; margin-bottom: 24px; }
-        .email { color: #d4a373; font-weight: 600; }
-        button {
-            padding: 12px 24px;
-            background: #d4a373;
-            color: #000;
-            border: none;
-            border-radius: 12px;
-            font-weight: 700;
+        .user-info {
+            color: #888;
+            font-size: 0.85rem;
+        }
+        .user-info span { color: #d4a373; font-weight: 600; }
+        .btn-logout {
+            padding: 10px 18px;
+            background: transparent;
+            color: #d4a373;
+            border: 1px solid #d4a373;
+            border-radius: 10px;
+            font-weight: 600;
             cursor: pointer;
             font-family: inherit;
+            font-size: 0.85rem;
         }
+        .btn-logout:hover { background: rgba(212, 163, 115, 0.15); }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .stat {
+            background: rgba(30, 30, 30, 0.85);
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid rgba(212, 163, 115, 0.15);
+        }
+        .stat-label { color: #888; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-size: 1.6rem; font-weight: 700; color: #d4a373; margin-top: 4px; }
+
+        .tabla-container {
+            background: rgba(30, 30, 30, 0.85);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(212, 163, 115, 0.15);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th {
+            text-align: left;
+            padding: 12px 10px;
+            color: #d4a373;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(212, 163, 115, 0.3);
+            white-space: nowrap;
+        }
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #2a2a2a;
+            vertical-align: top;
+        }
+        tr:hover td { background: rgba(212, 163, 115, 0.05); }
+
+        .codigo { font-weight: 700; color: #d4a373; white-space: nowrap; }
+        .items-lista { list-style: none; }
+        .items-lista li { margin-bottom: 2px; }
+        .items-lista li span { color: #888; }
+
+        .estado {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .estado-pendiente { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+        .estado-en-preparacion { background: rgba(33, 150, 243, 0.2); color: #64b5f6; }
+        .estado-listo { background: rgba(76, 175, 80, 0.2); color: #81c784; }
+        .estado-entregado { background: rgba(158, 158, 158, 0.2); color: #bdbdbd; }
+        .estado-cancelado { background: rgba(244, 67, 54, 0.2); color: #ef5350; }
+
+        .acciones { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-accion {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .btn-preparar { background: #2196f3; color: #fff; }
+        .btn-listo { background: #4caf50; color: #fff; }
+        .btn-entregado { background: #9e9e9e; color: #fff; }
+        .btn-cancelar { background: #f44336; color: #fff; }
+        .btn-accion:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .vacio { text-align: center; padding: 40px; color: #666; }
+        .error-msg {
+            background: rgba(244, 67, 54, 0.15);
+            border: 1px solid rgba(244, 67, 54, 0.4);
+            color: #ff8a80;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .loading { text-align: center; padding: 40px; color: #888; }
+        .spinner {
+            display: inline-block;
+            width: 34px; height: 34px;
+            border: 3px solid #3a3a3a;
+            border-top-color: #d4a373;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 14px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>Panel de Administración</h1>
-        <p>Bienvenido, <span class="email" id="user-email">...</span></p>
-        <p>Aquí irá la tabla de pedidos en el siguiente módulo.</p>
-        <button id="logout-btn">Cerrar sesión</button>
+    <div class="header">
+        <h1>Panel de Pedidos</h1>
+        <div class="user-info">
+            <span id="user-email">...</span>
+            <button class="btn-logout" id="logout-btn">Cerrar sesión</button>
+        </div>
+    </div>
+
+    <div id="error-msg" class="error-msg"></div>
+
+    <div class="stats" id="stats" style="display:none;">
+        <div class="stat">
+            <div class="stat-label">Pendientes</div>
+            <div class="stat-value" id="stat-pendientes">0</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">En preparación</div>
+            <div class="stat-value" id="stat-preparacion">0</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Listos</div>
+            <div class="stat-value" id="stat-listos">0</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Entregados hoy</div>
+            <div class="stat-value" id="stat-entregados">0</div>
+        </div>
+    </div>
+
+    <div class="tabla-container" id="tabla-container">
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Cargando pedidos...</p>
+        </div>
+        <div id="tabla-content" style="display:none;"></div>
     </div>
 
     <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
     <script>
         window.netlifyIdentity.init();
 
+        let usuarioActual = null;
+
         window.netlifyIdentity.on("init", (user) => {
             if (!user) {
                 window.location.href = "/";
-            } else {
-                document.getElementById("user-email").textContent = user.email;
+                return;
             }
+            usuarioActual = user;
+            document.getElementById("user-email").textContent = user.email;
+            cargarPedidos();
         });
 
         window.netlifyIdentity.on("login", (user) => {
+            usuarioActual = user;
             document.getElementById("user-email").textContent = user.email;
+            cargarPedidos();
         });
 
         window.netlifyIdentity.on("logout", () => {
@@ -77,6 +213,171 @@
         document.getElementById("logout-btn").addEventListener("click", () => {
             window.netlifyIdentity.logout();
         });
+
+        async function obtenerToken() {
+            const user = window.netlifyIdentity.currentUser();
+            if (!user) return null;
+            const token = await user.jwt();
+            return token;
+        }
+
+        async function cargarPedidos() {
+            const loading = document.getElementById("loading");
+            const content = document.getElementById("tabla-content");
+            const errorMsg = document.getElementById("error-msg");
+
+            errorMsg.style.display = "none";
+            loading.style.display = "block";
+            content.style.display = "none";
+
+            try {
+                const token = await obtenerToken();
+                if (!token) {
+                    errorMsg.textContent = "No se pudo obtener el token de sesión.";
+                    errorMsg.style.display = "block";
+                    loading.style.display = "none";
+                    return;
+                }
+
+                const response = await fetch("/.netlify/functions/admin-pedidos", {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    throw new Error(err.error || "Error al cargar pedidos");
+                }
+
+                const data = await response.json();
+                renderizarPedidos(data.pedidos || []);
+            } catch (err) {
+                console.error("Error cargando pedidos:", err);
+                errorMsg.textContent = "Error al cargar pedidos: " + err.message;
+                errorMsg.style.display = "block";
+                loading.style.display = "none";
+            }
+        }
+
+        function renderizarPedidos(pedidos) {
+            const loading = document.getElementById("loading");
+            const content = document.getElementById("tabla-content");
+            const stats = document.getElementById("stats");
+
+            loading.style.display = "none";
+            content.style.display = "block";
+            stats.style.display = "grid";
+
+            // Estadísticas
+            const hoy = new Date().toISOString().slice(0, 10);
+            document.getElementById("stat-pendientes").textContent =
+                pedidos.filter(p => p.estado === "pendiente").length;
+            document.getElementById("stat-preparacion").textContent =
+                pedidos.filter(p => p.estado === "en preparación").length;
+            document.getElementById("stat-listos").textContent =
+                pedidos.filter(p => p.estado === "listo").length;
+            document.getElementById("stat-entregados").textContent =
+                pedidos.filter(p => p.estado === "entregado" && p.horaEntregado?.slice(0, 10) === hoy).length;
+
+            if (pedidos.length === 0) {
+                content.innerHTML = '<div class="vacio">No hay pedidos todavía.</div>';
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Productos</th>
+                            <th>Total</th>
+                            <th>Pedido</th>
+                            <th>Listo</th>
+                            <th>Entregado</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            pedidos.forEach(p => {
+                const itemsHtml = p.items.map(i =>
+                    `<li>${i.cantidad}x ${i.nombre} <span>(${formatearPrecio(i.precio)})</span></li>`
+                ).join("");
+
+                const estadoClass = "estado-" + p.estado.replace(/ /g, "-");
+
+                html += `
+                    <tr data-codigo="${p.codigo}">
+                        <td class="codigo">${p.codigo}</td>
+                        <td>${escapar(p.nombreCliente)}</td>
+                        <td><ul class="items-lista">${itemsHtml}</ul></td>
+                        <td>${formatearPrecio(p.total)}</td>
+                        <td>${formatearHora(p.horaPedido)}</td>
+                        <td>${p.horaListo ? formatearHora(p.horaListo) : "—"}</td>
+                        <td>${p.horaEntregado ? formatearHora(p.horaEntregado) : "—"}</td>
+                        <td><span class="estado ${estadoClass}">${p.estado}</span></td>
+                        <td>
+                            <div class="acciones">
+                                ${p.estado === "pendiente" ? `<button class="btn-accion btn-preparar" onclick="cambiarEstado('${p.codigo}', 'en preparación')">Preparar</button>` : ""}
+                                ${p.estado === "en preparación" ? `<button class="btn-accion btn-listo" onclick="cambiarEstado('${p.codigo}', 'listo')">Listo</button>` : ""}
+                                ${p.estado === "listo" ? `<button class="btn-accion btn-entregado" onclick="cambiarEstado('${p.codigo}', 'entregado')">Entregar</button>` : ""}
+                                ${(p.estado === "pendiente" || p.estado === "en preparación") ? `<button class="btn-accion btn-cancelar" onclick="cambiarEstado('${p.codigo}', 'cancelado')">Cancelar</button>` : ""}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += "</tbody></table>";
+            content.innerHTML = html;
+        }
+
+        async function cambiarEstado(codigo, nuevoEstado) {
+            if (!confirm(`¿Cambiar estado del pedido ${codigo} a "${nuevoEstado}"?`)) return;
+
+            try {
+                const token = await obtenerToken();
+                const response = await fetch("/.netlify/functions/admin-actualizar", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify({ codigo, nuevoEstado })
+                });
+
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    throw new Error(err.error || "Error al actualizar");
+                }
+
+                // Recargar pedidos
+                cargarPedidos();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        function escapar(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatearPrecio(precio) {
+            return "$" + Number(precio).toLocaleString("es-CO");
+        }
+
+        function formatearHora(iso) {
+            if (!iso) return "—";
+            const d = new Date(iso);
+            return d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+        }
+
+        // Exponer cambiarEstado al scope global para los onclick inline
+        window.cambiarEstado = cambiarEstado;
     </script>
 </body>
 </html>
