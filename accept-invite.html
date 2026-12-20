@@ -4,21 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aceptar Invitación - Llanera y Parrilla</title>
-    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 </head>
 <body>
-    <h1>Procesando invitación...</h1>
-    <script>
-        window.netlifyIdentity.init();
+    <div id="app">Procesando invitación...</div>
 
-        window.netlifyIdentity.on("login", (user) => {
-            window.location.href = "/admin.html";
-        });
+    <script type="module">
+        import { handleAuthCallback, acceptInvite } from 'https://esm.sh/@netlify/identity';
 
-        // Si hay invite_token en la URL, forzar la apertura del modal
-        if (window.location.hash.includes("invite_token=")) {
-            window.netlifyIdentity.open("signup");
+        const app = document.getElementById('app');
+
+        async function init() {
+            try {
+                const result = await handleAuthCallback();
+
+                if (result?.type === 'invite' && result.token) {
+                    app.innerHTML = `
+                        <h1>Crea tu contraseña</h1>
+                        <input type="password" id="password" placeholder="Mínimo 6 caracteres" minlength="6">
+                        <button id="submit">Crear cuenta</button>
+                        <p id="error" style="color:red"></p>
+                    `;
+
+                    document.getElementById('submit').addEventListener('click', async () => {
+                        const password = document.getElementById('password').value;
+                        const errorEl = document.getElementById('error');
+
+                        if (password.length < 6) {
+                            errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres.';
+                            return;
+                        }
+
+                        try {
+                            const user = await acceptInvite(result.token, password);
+                            app.innerHTML = `<h1>¡Cuenta creada!</h1><p>Bienvenido, ${user.email}</p><p>Redirigiendo...</p>`;
+                            setTimeout(() => window.location.href = '/admin.html', 1500);
+                        } catch (err) {
+                            errorEl.textContent = 'Error: ' + err.message;
+                        }
+                    });
+                } else if (result) {
+                    window.location.href = '/admin.html';
+                } else {
+                    app.innerHTML = '<p>No se encontró token de invitación válido.</p>';
+                }
+            } catch (err) {
+                console.error('Error:', err);
+                app.innerHTML = `<p>Error al procesar invitación: ${err.message}</p>`;
+            }
         }
+
+        init();
     </script>
 </body>
 </html>
