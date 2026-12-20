@@ -295,20 +295,19 @@
         function actualizarFilaPedido(pedido) {
             const fila = document.querySelector(`tr[data-codigo="${pedido.codigo}"]`);
             if (!fila) return;
-        
+                
             const estadoClass = "estado-" + pedido.estado.replace(/ /g, "-");
             const celdas = fila.querySelectorAll("td");
-        
-            // Columna 5: Listo, Columna 6: Entregado, Columna 7: Estado, Columna 8: Acciones
+                
             celdas[5].textContent = pedido.horaListo ? formatearHora(pedido.horaListo) : "—";
             celdas[6].textContent = pedido.horaEntregado ? formatearHora(pedido.horaEntregado) : "—";
             celdas[7].innerHTML = `<span class="estado ${estadoClass}">${pedido.estado}</span>`;
             celdas[8].innerHTML = `
                 <div class="acciones">
-                    ${p.estado === "pendiente" ? `<button class="btn-accion btn-preparar" onclick="cambiarEstado('${p.codigo}', 'en preparación', this)">Preparar</button>` : ""}
-                    ${p.estado === "en preparación" ? `<button class="btn-accion btn-listo" onclick="cambiarEstado('${p.codigo}', 'listo', this)">Listo</button>` : ""}
-                    ${p.estado === "listo" ? `<button class="btn-accion btn-entregado" onclick="cambiarEstado('${p.codigo}', 'entregado', this)">Entregar</button>` : ""}
-                    ${(p.estado === "pendiente" || p.estado === "en preparación") ? `<button class="btn-accion btn-cancelar" onclick="cambiarEstado('${p.codigo}', 'cancelado', this)">Cancelar</button>` : ""}
+                    ${pedido.estado === "pendiente" ? `<button class="btn-accion btn-preparar" onclick="cambiarEstado('${pedido.codigo}', 'en preparación', this)">Preparar</button>` : ""}
+                    ${pedido.estado === "en preparación" ? `<button class="btn-accion btn-listo" onclick="cambiarEstado('${pedido.codigo}', 'listo', this)">Listo</button>` : ""}
+                    ${pedido.estado === "listo" ? `<button class="btn-accion btn-entregado" onclick="cambiarEstado('${pedido.codigo}', 'entregado', this)">Entregar</button>` : ""}
+                    ${(pedido.estado === "pendiente" || pedido.estado === "en preparación") ? `<button class="btn-accion btn-cancelar" onclick="cambiarEstado('${pedido.codigo}', 'cancelado', this)">Cancelar</button>` : ""}
                 </div>
             `;
         }
