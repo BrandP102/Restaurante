@@ -2,7 +2,7 @@
   "configuracion": {
     "nombre_restaurante": "Llanera y Parrilla Restaurante",
     "numero_whatsapp": "573238491894",
-    "hora_apertura": "15:00",
+    "hora_apertura": "10:00",
     "hora_cierre": "21:45",
     "moneda": "$",
     "mensaje_bienvenida": "¡Bienvenido a Llanera y Parrilla!",
