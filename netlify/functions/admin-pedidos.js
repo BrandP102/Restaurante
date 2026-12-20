@@ -1,3 +1,4 @@
+import { getUser } from "@netlify/identity";
 import { getStore } from "@netlify/blobs";
 
 export default async (req, context) => {
@@ -9,7 +10,7 @@ export default async (req, context) => {
   }
 
   // Verificar autenticación con Netlify Identity
-  const user = context.clientContext?.user;
+  const user = await getUser();
   if (!user) {
     return new Response(JSON.stringify({ error: "No autenticado" }), {
       status: 401,
@@ -27,7 +28,6 @@ export default async (req, context) => {
       if (pedido) pedidos.push(pedido);
     }
 
-    // Ordenar por horaPedido descendente (más recientes primero)
     pedidos.sort((a, b) => new Date(b.horaPedido) - new Date(a.horaPedido));
 
     return new Response(JSON.stringify({ ok: true, pedidos }), {

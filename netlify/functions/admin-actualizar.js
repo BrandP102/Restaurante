@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import { getUser } from "@netlify/identity";
 
 export default async (req, context) => {
   if (req.method !== "POST") {
@@ -8,7 +9,8 @@ export default async (req, context) => {
     });
   }
 
-  const user = context.clientContext?.user;
+  // Verificar autenticación con Netlify Identity
+  const user = await getUser();
   if (!user) {
     return new Response(JSON.stringify({ error: "No autenticado" }), {
       status: 401,
