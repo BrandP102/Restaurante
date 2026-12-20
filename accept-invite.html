@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aceptar Invitación - Llanera y Parrilla</title>
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+    <h1>Procesando invitación...</h1>
+    <script>
+        window.netlifyIdentity.init();
+
+        window.netlifyIdentity.on("login", (user) => {
+            window.location.href = "/admin.html";
+        });
+
+        // Si hay invite_token en la URL, forzar la apertura del modal
+        if (window.location.hash.includes("invite_token=")) {
+            window.netlifyIdentity.open("signup");
+        }
+    </script>
+</body>
+</html>
