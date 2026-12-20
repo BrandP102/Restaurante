@@ -184,7 +184,103 @@
         <div id="tabla-content" style="display:none;"></div>
     </div>
 
-    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+    <script type="module">
+        import { getUser, login, logout } from 'https://esm.sh/@netlify/identity';
+        
+        let usuarioActual = null;
+        
+        async function init() {
+            const user = await getUser();
+            if (!user) {
+                // No hay sesión, mostrar formulario de login simple
+                mostrarLogin();
+                return;
+            }
+            usuarioActual = user;
+            document.getElementById("user-email").textContent = user.email;
+            cargarPedidos();
+        }
+    
+        function mostrarLogin() {
+            document.getElementById("tabla-container").innerHTML = `
+                <div style="text-align:center; padding:40px;">
+                    <h2 style="color:#d4a373; margin-bottom:16px;">Iniciar sesión</h2>
+                    <input type="email" id="login-email" placeholder="Correo" style="padding:12px; border-radius:8px; border:1px solid #3a3a3a; background:#1a1a1a; color:#fff; width:280px; margin-bottom:10px;"><br>
+                    <input type="password" id="login-pass" placeholder="Contraseña" style="padding:12px; border-radius:8px; border:1px solid #3a3a3a; background:#1a1a1a; color:#fff; width:280px; margin-bottom:10px;"><br>
+                    <button id="login-btn" style="padding:12px 24px; background:#d4a373; color:#000; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Entrar</button>
+                    <p id="login-error" style="color:#ff8a80; margin-top:10px;"></p>
+                </div>
+            `;
+            document.getElementById("login-btn").addEventListener("click", async () => {
+                const email = document.getElementById("login-email").value;
+                const pass = document.getElementById("login-pass").value;
+                try {
+                    const user = await login(email, pass);
+                    usuarioActual = user;
+                    document.getElementById("user-email").textContent = user.email;
+                    document.getElementById("tabla-container").innerHTML = '<div class="loading" id="loading"><div class="spinner"></div><p>Cargando pedidos...</p></div><div id="tabla-content" style="display:none;"></div>';
+                    cargarPedidos();
+                } catch (err) {
+                    document.getElementById("login-error").textContent = "Error: " + err.message;
+                }
+            });
+        }
+    
+        document.getElementById("logout-btn").addEventListener("click", async () => {
+            await logout();
+            window.location.reload();
+        });
+    
+        async function cargarPedidos() {
+            const loading = document.getElementById("loading");
+            const content = document.getElementById("tabla-content");
+            const errorMsg = document.getElementById("error-msg");
+            if (errorMsg) errorMsg.style.display = "none";
+            if (loading) loading.style.display = "block";
+            if (content) content.style.display = "none";
+        
+            try {
+                const response = await fetch("/.netlify/functions/admin-pedidos");
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    throw new Error(err.error || "Error al cargar pedidos");
+                }
+                const data = await response.json();
+                renderizarPedidos(data.pedidos || []);
+            } catch (err) {
+                console.error("Error cargando pedidos:", err);
+                if (errorMsg) {
+                    errorMsg.textContent = "Error al cargar pedidos: " + err.message;
+                    errorMsg.style.display = "block";
+                }
+                if (loading) loading.style.display = "none";
+            }
+        }
+    
+        // ... el resto de funciones (renderizarPedidos, cambiarEstado, escapar, formatearPrecio, formatearHora) se mantienen igual ...
+        // Solo cambia cambiarEstado: ya no necesita obtenerToken(), el fetch va sin header Authorization
+    
+        async function cambiarEstado(codigo, nuevoEstado) {
+            if (!confirm(`¿Cambiar estado del pedido ${codigo} a "${nuevoEstado}"?`)) return;
+            try {
+                const response = await fetch("/.netlify/functions/admin-actualizar", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ codigo, nuevoEstado })
+                });
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    throw new Error(err.error || "Error al actualizar");
+                }
+                cargarPedidos();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+    
+        window.cambiarEstado = cambiarEstado;
+        init();
+    </script>
     <script>
         window.netlifyIdentity.init();
 
@@ -200,7 +296,7 @@
             document.getElementById("user-email").textContent = user.email;
             cargarPedidos();
         });
-        
+
         window.netlifyIdentity.on("login", (user) => {
             usuarioActual = user;
             document.getElementById("user-email").textContent = user.email;
