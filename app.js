@@ -5,6 +5,7 @@
 // Variables globales
 let menuData = null;
 let carrito = []; 
+let cantidadModal = 1;
 let productoSeleccionadoModal = null;
 
 // =========================================================================
@@ -271,12 +272,14 @@ function actualizarFooter() {
 // =========================================================================
 function abrirModalProducto(producto) {
     productoSeleccionadoModal = producto;
-    
+    cantidadModal = 1;
+
     document.getElementById('modal-img').src = producto.imagen;
     document.getElementById('modal-titulo').textContent = producto.nombre;
     document.getElementById('modal-desc').textContent = producto.descripcion;
     document.getElementById('modal-precio').textContent = formatearPrecio(producto.precio);
-    
+    document.getElementById('modal-cantidad-valor').textContent = cantidadModal;
+
     document.getElementById('modal-producto').classList.add('abierto');
     document.getElementById('overlay').classList.add('visible');
 }
@@ -290,24 +293,24 @@ function cerrarModalProducto() {
 // =========================================================================
 // 5. GESTIÓN DEL CARRITO
 // =========================================================================
-function agregarAlCarrito(producto) {
+function agregarAlCarrito(producto, cantidad = 1) {
     const itemExistente = carrito.find(item => item.id === producto.id);
-    
+
     if (itemExistente) {
-        itemExistente.cantidad++;
+        itemExistente.cantidad += cantidad;
     } else {
         carrito.push({
             id: producto.id,
             nombre: producto.nombre,
             precio: producto.precio,
             imagen: producto.imagen,
-            cantidad: 1
+            cantidad: cantidad
         });
     }
-    
+
     guardarCarrito();
     actualizarCarritoUI();
-    mostrarNotificacion(`"${producto.nombre}" agregado al carrito`);
+    mostrarNotificacion(`"${producto.nombre}" x${cantidad} agregado al carrito`);
 }
 
 function eliminarDelCarrito(id) {
@@ -342,10 +345,10 @@ function actualizarCarritoUI() {
     // Contador flotante
     const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
     document.getElementById('contador-carrito').textContent = totalItems;
-    
+
     // Items del carrito
     const contenedor = document.getElementById('carrito-items');
-    
+
     if (carrito.length === 0) {
         contenedor.innerHTML = '<p style="text-align: center; color: #777; padding: 20px;">Tu carrito está vacío</p>';
     } else {
@@ -359,19 +362,25 @@ function actualizarCarritoUI() {
                     <div class="carrito-item-precio">${formatearPrecio(item.precio)} c/u</div>
                 </div>
                 <div class="carrito-item-controles">
-                    <button class="btn-cantidad" onclick="cambiarCantidad(${item.id}, -1)">−</button>
+                    <button class="btn-cantidad" data-accion="restar" data-id="${item.id}">−</button>
                     <span>${item.cantidad}</span>
-                    <button class="btn-cantidad" onclick="cambiarCantidad(${item.id}, 1)">+</button>
-                    <button class="btn-eliminar-item" onclick="eliminarDelCarrito(${item.id})">🗑</button>
+                    <button class="btn-cantidad" data-accion="sumar" data-id="${item.id}">+</button>
+                    <button class="btn-eliminar-item" data-accion="eliminar" data-id="${item.id}">🗑</button>
                 </div>
             `;
+
+            // Listeners con addEventListener
+            div.querySelector('[data-accion="restar"]').addEventListener('click', () => cambiarCantidad(item.id, -1));
+            div.querySelector('[data-accion="sumar"]').addEventListener('click', () => cambiarCantidad(item.id, 1));
+            div.querySelector('[data-accion="eliminar"]').addEventListener('click', () => eliminarDelCarrito(item.id));
+
             contenedor.appendChild(div);
         });
     }
-    
+
     // Total
     document.getElementById('carrito-total').textContent = formatearPrecio(calcularTotal());
-    
+
     // Botón WhatsApp (habilitado/deshabilitado según horario)
     const btnWhatsApp = document.getElementById('btn-comprar-whatsapp');
     if (!estaAbierto()) {
@@ -379,10 +388,10 @@ function actualizarCarritoUI() {
         btnWhatsApp.textContent = '🔒 Fuera de Horario';
     } else if (carrito.length === 0) {
         btnWhatsApp.disabled = true;
-        btnWhatsApp.textContent = '🛒 Agrega productos primero';
+        btnWhatsApp.textContent = 'Agrega productos primero';
     } else {
         btnWhatsApp.disabled = false;
-        btnWhatsApp.textContent = '📲 Comprar por WhatsApp';
+        btnWhatsApp.textContent = 'Comprar (WhatsApp)';
     }
 }
 
@@ -431,23 +440,45 @@ async function comprarPorWhatsApp() {
         alert('Nuestro horario de atención es de 3:00 PM a 9:45 PM. Vuelve dentro de nuestro horario para realizar tu pedido.');
         return;
     }
-    
+
     if (carrito.length === 0) {
         alert('Tu carrito está vacío. Agrega productos antes de comprar.');
         return;
     }
 
-    // Pedir nombre de quien recoge
     const nombreCliente = prompt('¿A nombre de quién es el pedido? (nombre de quien recoge)');
     if (!nombreCliente || nombreCliente.trim() === '') {
         alert('Debes ingresar el nombre de quien recoge el pedido.');
         return;
     }
 
+    const config = menuData.configuracion;
     const total = calcularTotal();
 
+    // 1. Armar mensaje de WhatsApp
+    let mensaje = `¡Hola, ${config.nombre_restaurante}! \n\n`;
+    mensaje += `Quisiera realizar el siguiente pedido:\n\n`;
+    mensaje += `*RESUMEN DEL PEDIDO:*\n`;
+    carrito.forEach(item => {
+        const subtotal = item.precio * item.cantidad;
+        mensaje += `• ${item.cantidad}x ${item.nombre} (${formatearPrecio(item.precio)} c/u) = ${formatearPrecio(subtotal)}\n`;
+    });
+    mensaje += `\n*TOTAL: ${formatearPrecio(total)}*`;
+    mensaje += `\n\nNombre: ${nombreCliente.trim()}`;
+
+    const mensajeCodificado = encodeURIComponent(mensaje);
+    const url = `https://wa.me/${config.numero_whatsapp}?text=${mensajeCodificado}`;
+
+    // 2. Abrir WhatsApp primero. Si el navegador lo bloquea, no se guarda el pedido.
+    const ventanaWhatsApp = window.open(url, '_blank');
+
+    if (!ventanaWhatsApp) {
+        alert('El navegador bloqueó la ventana de WhatsApp. Habilita las ventanas emergentes para este sitio e intenta de nuevo.');
+        return;
+    }
+
+    // 3. Si WhatsApp se abrió, enviar el pedido a Netlify Function
     try {
-        // 1. Enviar pedido al servidor (Netlify Function)
         const response = await fetch('/.netlify/functions/pedido', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -466,43 +497,25 @@ async function comprarPorWhatsApp() {
         const data = await response.json();
 
         if (!response.ok || !data.ok) {
-            alert('Error al enviar el pedido: ' + (data.error || 'Intenta de nuevo'));
-            return;
+            console.error('Error al guardar pedido en panel:', data);
+            // No mostramos alerta porque WhatsApp ya se abrió; el pedido igual llegó por WhatsApp.
+        } else {
+            localStorage.setItem('miPedidoCodigo', data.codigo);
         }
-
-        // 2. Guardar código en localStorage para seguimiento
-        localStorage.setItem('miPedidoCodigo', data.codigo);
-
-        // 3. Abrir WhatsApp como respaldo (opcional)
-        const config = menuData.configuracion;
-        let mensaje = `¡Hola, ${config.nombre_restaurante}! \n\n`;
-        mensaje += `Pedido: *${data.codigo}*\n`;
-        mensaje += `Nombre: ${nombreCliente.trim()}\n\n`;
-        mensaje += `*RESUMEN DEL PEDIDO:*\n`;
-        carrito.forEach(item => {
-            const subtotal = item.precio * item.cantidad;
-            mensaje += `• ${item.cantidad}x ${item.nombre} (${formatearPrecio(item.precio)} c/u) = ${formatearPrecio(subtotal)}\n`;
-        });
-        mensaje += `\n*TOTAL: ${formatearPrecio(total)}*`;
-
-        const mensajeCodificado = encodeURIComponent(mensaje);
-        const url = `https://wa.me/${config.numero_whatsapp}?text=${mensajeCodificado}`;
-        window.open(url, '_blank');
-
-        // 4. Reiniciar carrito (y guardarlo para que no reaparezca)
-        carrito = [];
-        guardarCarrito();
-        actualizarCarritoUI();
-
-        document.getElementById('panel-carrito').classList.remove('abierto');
-        document.getElementById('overlay').classList.remove('visible');
-
-        mostrarNotificacion(`✅ Pedido ${data.codigo} enviado. Guárdalo para recoger.`);
-
     } catch (error) {
-        console.error('Error al enviar pedido:', error);
-        alert('No se pudo conectar con el servidor. Intenta de nuevo o pide por WhatsApp.');
+        console.error('Error al guardar pedido en panel:', error);
+        // WhatsApp ya se abrió, no bloqueamos al cliente.
     }
+
+    // 4. Reiniciar carrito
+    carrito = [];
+    guardarCarrito();
+    actualizarCarritoUI();
+
+    document.getElementById('panel-carrito').classList.remove('abierto');
+    document.getElementById('overlay').classList.remove('visible');
+
+    mostrarNotificacion('✅ Pedido enviado. Revisa WhatsApp para confirmar.');
 }
 // =========================================================================
 // 8. UTILIDADES
@@ -564,7 +577,7 @@ function inicializarEventos() {
     
     document.getElementById('btn-agregar-modal').addEventListener('click', () => {
         if (productoSeleccionadoModal) {
-            agregarAlCarrito(productoSeleccionadoModal);
+            agregarAlCarrito(productoSeleccionadoModal, cantidadModal);
             cerrarModalProducto();
         }
     });
@@ -589,6 +602,18 @@ function inicializarEventos() {
         document.getElementById('panel-carrito').classList.remove('abierto');
         document.getElementById('modal-legal').classList.remove('abierto');
         cerrarModalProducto();
+    });
+
+    document.getElementById('modal-restar').addEventListener('click', () => {
+        if (cantidadModal > 1) {
+            cantidadModal--;
+            document.getElementById('modal-cantidad-valor').textContent = cantidadModal;
+        }
+    });
+
+    document.getElementById('modal-sumar').addEventListener('click', () => {
+        cantidadModal++;
+        document.getElementById('modal-cantidad-valor').textContent = cantidadModal;
     });
 }
 
@@ -759,3 +784,7 @@ window.addEventListener('appinstalled', () => {
 // Exponer funciones al scope global (para los onclick inline)
 window.cambiarCantidad = cambiarCantidad;
 window.eliminarDelCarrito = eliminarDelCarrito;
+
+window.cerrarModalProducto = cerrarModalProducto;
+window.abrirModalProducto = abrirModalProducto;
+window.agregarAlCarrito = agregarAlCarrito;

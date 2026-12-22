@@ -95,8 +95,19 @@
                 <h2 class="modal-titulo" id="modal-titulo"></h2>
                 <p class="modal-descripcion" id="modal-desc"></p>
                 <div class="modal-footer">
-                    <span class="modal-precio" id="modal-precio"></span>
-                    <button class="btn-agregar-modal" id="btn-agregar-modal">+ Agregar al Pedido</button>
+                    <div class="modal-fila-valor">
+                        <span class="modal-etiqueta">Valor</span>
+                        <span class="modal-precio" id="modal-precio"></span>
+                    </div>
+                    <div class="modal-fila-cantidad">
+                        <span class="modal-etiqueta">Cantidad</span>
+                        <div class="modal-cantidad">
+                            <button class="btn-cantidad-modal" id="modal-restar" type="button">−</button>
+                            <span id="modal-cantidad-valor">1</span>
+                            <button class="btn-cantidad-modal" id="modal-sumar" type="button">+</button>
+                        </div>
+                    </div>
+                    <button class="btn-agregar-modal" id="btn-agregar-modal" type="button">Agregar al Pedido</button>
                 </div>
             </div>
         </div>
@@ -111,7 +122,7 @@
     <!-- PANEL DEL CARRITO -->
     <div id="panel-carrito">
         <div class="carrito-header">
-            <h3>🛒 Tu Pedido</h3>
+            <h3>Tu Pedido</h3>
             <button id="cerrar-carrito">&times;</button>
         </div>
         <div id="carrito-items">
@@ -119,7 +130,7 @@
         </div>
         <div class="carrito-footer">
             <div class="carrito-total">Total: <span id="carrito-total">$0</span></div>
-            <button id="btn-comprar-whatsapp">📲 Comprar por WhatsApp</button>
+            <button id="btn-comprar-whatsapp">Comprar (WhatsApp)</button>
         </div>
     </div>
 
