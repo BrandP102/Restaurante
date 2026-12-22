@@ -346,16 +346,17 @@ header img {
 #btn-carrito-flotante {
     position: fixed; bottom: 90px; right: 20px;
     background: var(--color-primario); color: #fff;
-    border: none; width: 60px; height: 60px;
+    border: none; width: 64px; height: 64px;
     border-radius: 50%; font-size: 1.5rem; cursor: pointer;
-    z-index: 1003; box-shadow: 0 4px 20px rgba(212, 163, 115, 0.6);
+    z-index: 1005; box-shadow: 0 6px 20px rgba(212, 163, 115, 0.6);
     display: flex; align-items: center; justify-content: center;
-    transition: transform 0.3s;
+    transition: transform 0.2s;
 }
-#btn-carrito-flotante:hover { transform: scale(1.1); }
-#btn-carrito-flotante svg { width: 28px; height: 28px; }
+#btn-carrito-flotante:hover { transform: scale(1.8); }
+#btn-carrito-flotante:active { transform: scale(0.95); }
+#btn-carrito-flotante svg { width: 30px; height: 30px; }
 #contador-carrito {
-    position: absolute; top: -5px; right: -5px;
+    position: absolute; top: -6px; right: -6px;
     background: #f44336; color: #fff;
     border-radius: 50%; width: 24px; height: 24px;
     font-size: 0.75rem; font-weight: 700;
