@@ -388,10 +388,10 @@ function actualizarCarritoUI() {
         btnWhatsApp.textContent = '🔒 Fuera de Horario';
     } else if (carrito.length === 0) {
         btnWhatsApp.disabled = true;
-        btnWhatsApp.textContent = '🛒 Agrega productos primero';
+        btnWhatsApp.textContent = 'Agrega productos primero';
     } else {
         btnWhatsApp.disabled = false;
-        btnWhatsApp.textContent = '📲 Comprar por WhatsApp';
+        btnWhatsApp.textContent = 'Comprar (WhatsApp)';
     }
 }
 
