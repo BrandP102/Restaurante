@@ -5,6 +5,7 @@
 // Variables globales
 let menuData = null;
 let carrito = []; 
+let cantidadModal = 1;
 let productoSeleccionadoModal = null;
 
 // =========================================================================
@@ -271,43 +272,39 @@ function actualizarFooter() {
 // =========================================================================
 function abrirModalProducto(producto) {
     productoSeleccionadoModal = producto;
-    
+    cantidadModal = 1;
+
     document.getElementById('modal-img').src = producto.imagen;
     document.getElementById('modal-titulo').textContent = producto.nombre;
     document.getElementById('modal-desc').textContent = producto.descripcion;
     document.getElementById('modal-precio').textContent = formatearPrecio(producto.precio);
-    
+    document.getElementById('modal-cantidad-valor').textContent = cantidadModal;
+
     document.getElementById('modal-producto').classList.add('abierto');
     document.getElementById('overlay').classList.add('visible');
-}
-
-function cerrarModalProducto() {
-    document.getElementById('modal-producto').classList.remove('abierto');
-    document.getElementById('overlay').classList.remove('visible');
-    productoSeleccionadoModal = null;
 }
 
 // =========================================================================
 // 5. GESTIÓN DEL CARRITO
 // =========================================================================
-function agregarAlCarrito(producto) {
+function agregarAlCarrito(producto, cantidad = 1) {
     const itemExistente = carrito.find(item => item.id === producto.id);
-    
+
     if (itemExistente) {
-        itemExistente.cantidad++;
+        itemExistente.cantidad += cantidad;
     } else {
         carrito.push({
             id: producto.id,
             nombre: producto.nombre,
             precio: producto.precio,
             imagen: producto.imagen,
-            cantidad: 1
+            cantidad: cantidad
         });
     }
-    
+
     guardarCarrito();
     actualizarCarritoUI();
-    mostrarNotificacion(`"${producto.nombre}" agregado al carrito`);
+    mostrarNotificacion(`"${producto.nombre}" x${cantidad} agregado al carrito`);
 }
 
 function eliminarDelCarrito(id) {
@@ -568,7 +565,7 @@ function inicializarEventos() {
     
     document.getElementById('btn-agregar-modal').addEventListener('click', () => {
         if (productoSeleccionadoModal) {
-            agregarAlCarrito(productoSeleccionadoModal);
+            agregarAlCarrito(productoSeleccionadoModal, cantidadModal);
             cerrarModalProducto();
         }
     });
@@ -593,6 +590,18 @@ function inicializarEventos() {
         document.getElementById('panel-carrito').classList.remove('abierto');
         document.getElementById('modal-legal').classList.remove('abierto');
         cerrarModalProducto();
+    });
+
+    document.getElementById('modal-restar').addEventListener('click', () => {
+        if (cantidadModal > 1) {
+            cantidadModal--;
+            document.getElementById('modal-cantidad-valor').textContent = cantidadModal;
+        }
+    });
+
+    document.getElementById('modal-sumar').addEventListener('click', () => {
+        cantidadModal++;
+        document.getElementById('modal-cantidad-valor').textContent = cantidadModal;
     });
 }
 
