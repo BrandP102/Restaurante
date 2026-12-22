@@ -339,10 +339,10 @@ function actualizarCarritoUI() {
     // Contador flotante
     const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
     document.getElementById('contador-carrito').textContent = totalItems;
-    
+
     // Items del carrito
     const contenedor = document.getElementById('carrito-items');
-    
+
     if (carrito.length === 0) {
         contenedor.innerHTML = '<p style="text-align: center; color: #777; padding: 20px;">Tu carrito está vacío</p>';
     } else {
@@ -356,19 +356,25 @@ function actualizarCarritoUI() {
                     <div class="carrito-item-precio">${formatearPrecio(item.precio)} c/u</div>
                 </div>
                 <div class="carrito-item-controles">
-                    <button class="btn-cantidad" onclick="cambiarCantidad(${item.id}, -1)">−</button>
+                    <button class="btn-cantidad" data-accion="restar" data-id="${item.id}">−</button>
                     <span>${item.cantidad}</span>
-                    <button class="btn-cantidad" onclick="cambiarCantidad(${item.id}, 1)">+</button>
-                    <button class="btn-eliminar-item" onclick="eliminarDelCarrito(${item.id})">🗑</button>
+                    <button class="btn-cantidad" data-accion="sumar" data-id="${item.id}">+</button>
+                    <button class="btn-eliminar-item" data-accion="eliminar" data-id="${item.id}">🗑</button>
                 </div>
             `;
+
+            // Listeners con addEventListener
+            div.querySelector('[data-accion="restar"]').addEventListener('click', () => cambiarCantidad(item.id, -1));
+            div.querySelector('[data-accion="sumar"]').addEventListener('click', () => cambiarCantidad(item.id, 1));
+            div.querySelector('[data-accion="eliminar"]').addEventListener('click', () => eliminarDelCarrito(item.id));
+
             contenedor.appendChild(div);
         });
     }
-    
+
     // Total
     document.getElementById('carrito-total').textContent = formatearPrecio(calcularTotal());
-    
+
     // Botón WhatsApp (habilitado/deshabilitado según horario)
     const btnWhatsApp = document.getElementById('btn-comprar-whatsapp');
     if (!estaAbierto()) {
