@@ -284,6 +284,12 @@ function abrirModalProducto(producto) {
     document.getElementById('overlay').classList.add('visible');
 }
 
+function cerrarModalProducto() {
+    document.getElementById('modal-producto').classList.remove('abierto');
+    document.getElementById('overlay').classList.remove('visible');
+    productoSeleccionadoModal = null;
+}
+
 // =========================================================================
 // 5. GESTIÓN DEL CARRITO
 // =========================================================================
@@ -778,3 +784,7 @@ window.addEventListener('appinstalled', () => {
 // Exponer funciones al scope global (para los onclick inline)
 window.cambiarCantidad = cambiarCantidad;
 window.eliminarDelCarrito = eliminarDelCarrito;
+
+window.cerrarModalProducto = cerrarModalProducto;
+window.abrirModalProducto = abrirModalProducto;
+window.agregarAlCarrito = agregarAlCarrito;
