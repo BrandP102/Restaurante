@@ -207,9 +207,9 @@
     function iniciarPolling() {
         if (pollingInterval) clearInterval(pollingInterval);
         pollingInterval = setInterval(async () => {
-            if (cargando) return; // Evitar solicitudes duplicadas
-            await cargarPedidos(true); // Sondeo silencioso
-        }, 5000); // Cada 5 segundos
+            if (cargando || window._accionEnCurso) return; // No hacer polling durante una acción
+            await cargarPedidos(true);
+        }, 5000);
     }
 
     function mostrarLogin() {
@@ -359,6 +359,8 @@
         if (!confirm(`¿Cambiar estado del pedido ${codigo} a "${nuevoEstado}"?`)) return;
         if (btn) { btn.disabled = true; btn.textContent = "..."; }
 
+        window._accionEnCurso = true; // Pausar polling
+
         try {
             const response = await fetch("/.netlify/functions/admin-actualizar", {
                 method: "POST",
@@ -379,6 +381,8 @@
             console.error("Error cambiando estado:", err);
             alert("Error: " + err.message);
             if (btn) { btn.disabled = false; btn.textContent = "Reintentar"; }
+        } finally {
+            window._accionEnCurso = false; // Reanudar polling
         }
     }
 
