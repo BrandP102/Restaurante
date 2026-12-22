@@ -95,11 +95,17 @@
                 <h2 class="modal-titulo" id="modal-titulo"></h2>
                 <p class="modal-descripcion" id="modal-desc"></p>
                 <div class="modal-footer">
-                    <span class="modal-precio" id="modal-precio"></span>
-                    <div class="modal-cantidad">
-                        <button class="btn-cantidad-modal" id="modal-restar" type="button">−</button>
-                        <span id="modal-cantidad-valor">1</span>
-                        <button class="btn-cantidad-modal" id="modal-sumar" type="button">+</button>
+                    <div class="modal-fila-valor">
+                        <span class="modal-etiqueta">Valor</span>
+                        <span class="modal-precio" id="modal-precio"></span>
+                    </div>
+                    <div class="modal-fila-cantidad">
+                        <span class="modal-etiqueta">Cantidad</span>
+                        <div class="modal-cantidad">
+                            <button class="btn-cantidad-modal" id="modal-restar" type="button">−</button>
+                            <span id="modal-cantidad-valor">1</span>
+                            <button class="btn-cantidad-modal" id="modal-sumar" type="button">+</button>
+                        </div>
                     </div>
                     <button class="btn-agregar-modal" id="btn-agregar-modal" type="button">Agregar al Pedido</button>
                 </div>

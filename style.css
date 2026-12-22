@@ -799,6 +799,90 @@ footer {
     color: #d4a373;
 }
 
+/* --- MODAL DE PRODUCTO: FOOTER VERTICAL --- */
+.modal-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.modal-fila-valor,
+.modal-fila-cantidad {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.modal-etiqueta {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    font-weight: 600;
+}
+
+.modal-precio {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-primario);
+}
+
+.modal-cantidad {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-cantidad-modal {
+    min-width: 52px;
+    min-height: 52px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    border-radius: 12px;
+    border: none;
+    background: #3a3a3a;
+    color: #f0f0f0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn-cantidad-modal:active {
+    transform: scale(0.95);
+    background: #4a4a4a;
+}
+
+#modal-cantidad-valor {
+    min-width: 44px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #d4a373;
+}
+
+.btn-agregar-modal {
+    width: 100%;
+    padding: 16px;
+    background: var(--color-primario);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn-agregar-modal:hover { background: var(--color-primario-hover); }
+.btn-agregar-modal:active { transform: scale(0.98); }
+
 @media (min-width: 600px) {
     #modal-legal-titulo { font-size: 1.6rem; }
     #modal-legal-texto { font-size: 0.95rem; }
